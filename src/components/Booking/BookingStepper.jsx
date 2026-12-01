@@ -1,6 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import Navbar from '../Layout/Navbar';
+import Footer from '../Layout/Footer';
+import { PATHWAYS, GUIDANCE_PATHWAY } from '../../data/services';
 
-export default function BookingStepper({ onExit }) {
+const STEP_LABELS = ['1. Contact', '2. Schedule', '3. Pathway', '4. Confirm'];
+const TIME_SLOTS = ['09:00 AM', '11:30 AM', '02:00 PM', '04:30 PM'];
+
+export default function BookingStepper({ onExit, initialService }) {
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 4;
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -10,10 +16,10 @@ export default function BookingStepper({ onExit }) {
     childName: '',
     email: '',
     phone: '',
-    selectedDate: new Date().toISOString(), // Default to today's date
-    sessionMode: 'inperson', // 'inperson' or 'online'
+    selectedDate: new Date().toISOString(),
+    sessionMode: 'inperson',
     selectedTime: '09:00 AM',
-    selectedService: 'Speech Therapy',
+    selectedService: initialService || PATHWAYS[0].id,
     notes: '',
   });
 
@@ -25,7 +31,6 @@ export default function BookingStepper({ onExit }) {
     window.scrollTo(0, 0);
   }, []);
 
-  // Helper to change input values and clear validation error on input
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
@@ -37,7 +42,6 @@ export default function BookingStepper({ onExit }) {
     }
   };
 
-  // Perform validation for the current step
   const validateStep = (step) => {
     const newErrors = {};
 
@@ -55,31 +59,32 @@ export default function BookingStepper({ onExit }) {
       }
       if (!formData.phone.trim()) {
         newErrors.phone = 'Phone number is required';
-      } else {
-        const digits = formData.phone.replace(/\D/g, '');
-        if (digits.length < 7) {
-          newErrors.phone = 'Please enter a valid phone number (at least 7 digits)';
-        }
+      } else if (formData.phone.replace(/\D/g, '').length < 7) {
+        newErrors.phone = 'Please enter a valid phone number (at least 7 digits)';
       }
     }
 
     if (step === 2) {
-      if (!formData.selectedDate) {
-        newErrors.selectedDate = 'Please select a date';
-      }
-      if (!formData.selectedTime) {
-        newErrors.selectedTime = 'Please select an appointment time';
-      }
+      if (!formData.selectedDate) newErrors.selectedDate = 'Please select a date';
+      if (!formData.selectedTime) newErrors.selectedTime = 'Please select an appointment time';
     }
 
-    if (step === 3) {
-      if (!formData.selectedService) {
-        newErrors.selectedService = 'Please select a therapy service';
-      }
+    if (step === 3 && !formData.selectedService) {
+      newErrors.selectedService = 'Please select a care pathway';
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  };
+
+  const formatSelectedDate = () => {
+    if (!formData.selectedDate) return '';
+    return new Date(formData.selectedDate).toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
   };
 
   const sendBookingEmail = async () => {
@@ -98,7 +103,7 @@ A new appointment has been booked. Below are the details:
 - Child's Name: ${formData.childName}
 - Email: ${formData.email}
 - Phone: ${formData.phone}
-- Selected Service: ${formData.selectedService}
+- Selected Pathway: ${formData.selectedService}
 - Session Mode: ${mode}
 - Date: ${formattedDate}
 - Time: ${formData.selectedTime}
@@ -116,8 +121,7 @@ Thank you.`,
         },
         body: JSON.stringify(payload),
       });
-      const data = await response.json();
-      console.log('Web3Forms Response Stringified:', JSON.stringify(data));
+      await response.json();
     } catch (error) {
       console.error('Error sending email:', error);
     }
@@ -135,10 +139,10 @@ Thank you.`,
   };
 
   const handleBack = () => {
-    if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1);
-    }
-  };  const resetForm = () => {
+    if (currentStep > 1) setCurrentStep((prev) => prev - 1);
+  };
+
+  const resetForm = () => {
     setFormData({
       parentName: '',
       childName: '',
@@ -147,7 +151,7 @@ Thank you.`,
       selectedDate: new Date().toISOString(),
       sessionMode: 'inperson',
       selectedTime: '09:00 AM',
-      selectedService: 'Speech Therapy',
+      selectedService: initialService || PATHWAYS[0].id,
       notes: '',
     });
     setViewedYear(new Date().getFullYear());
@@ -157,10 +161,7 @@ Thank you.`,
     setIsSubmitted(false);
   };
 
-  const getDaysInMonth = (year, month) => {
-    return new Date(year, month + 1, 0).getDate();
-  };
-
+  const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
   const getCalendarOffset = (year, month) => {
     const firstDay = new Date(year, month, 1).getDay();
     return firstDay === 0 ? 6 : firstDay - 1;
@@ -168,7 +169,10 @@ Thank you.`,
 
   const handlePrevMonth = () => {
     const today = new Date();
-    if (viewedYear > today.getFullYear() || (viewedYear === today.getFullYear() && viewedMonth > today.getMonth())) {
+    if (
+      viewedYear > today.getFullYear() ||
+      (viewedYear === today.getFullYear() && viewedMonth > today.getMonth())
+    ) {
       if (viewedMonth === 0) {
         setViewedMonth(11);
         setViewedYear((prev) => prev - 1);
@@ -191,20 +195,16 @@ Thank you.`,
     const days = [];
     const offset = getCalendarOffset(viewedYear, viewedMonth);
     const daysCount = getDaysInMonth(viewedYear, viewedMonth);
-
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Render offset cells
     for (let i = 0; i < offset; i++) {
-      days.push(<div key={`offset-${i}`} className="p-2"></div>);
+      days.push(<div key={`offset-${i}`} className="p-2" />);
     }
 
-    // Render actual days
     for (let day = 1; day <= daysCount; day++) {
       const cellDate = new Date(viewedYear, viewedMonth, day);
       const isPast = cellDate < today;
-
       let isSelected = false;
       if (formData.selectedDate) {
         const selected = new Date(formData.selectedDate);
@@ -220,12 +220,12 @@ Thank you.`,
           type="button"
           disabled={isPast}
           onClick={() => handleInputChange('selectedDate', cellDate.toISOString())}
-          className={`p-2 rounded-lg text-center font-medium transition-all ${
+          className={`min-h-9 p-1.5 rounded-lg text-center text-xs font-medium transition-all ${
             isPast
-              ? 'text-on-surface-variant/20 cursor-not-allowed opacity-30'
+              ? 'text-on-surface-variant/30 cursor-not-allowed'
               : isSelected
-              ? 'bg-primary text-white font-bold shadow-md cursor-pointer'
-              : 'hover:bg-secondary-container hover:text-primary text-on-surface cursor-pointer'
+              ? 'bg-primary text-on-primary font-bold shadow-sm cursor-pointer'
+              : 'hover:bg-accent-soft hover:text-primary text-on-background cursor-pointer'
           }`}
         >
           {day}
@@ -235,668 +235,428 @@ Thank you.`,
     return days;
   };
 
-  const formatSelectedDate = () => {
-    if (!formData.selectedDate) return '';
-    const date = new Date(formData.selectedDate);
-    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
-  };
-  const progressPercent = ((currentStep - 1) / (totalSteps - 1)) * 100;
-
   return (
     <div className="bg-background text-on-background font-body-md min-h-screen flex flex-col overflow-x-hidden">
-      {/* Top Navigation Header */}
-      <header className="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 bg-surface/80 backdrop-blur-md shadow-sm border-b border-surface-variant/20">
-        <div className="flex items-center">
-          <img
-            alt="Speech & Development Care Center Logo"
-            className="h-16 w-auto object-contain"
-            src="/logo.jpeg"
-          />
-        </div>
-        <button
-          onClick={onExit || resetForm}
-          className="text-secondary hover:text-primary transition-colors flex items-center gap-2 font-title-lg text-base md:text-title-lg"
-        >
-          <span className="material-symbols-outlined">close</span>
-          <span className="hidden md:inline">Exit</span>
-        </button>
-      </header>
+      <Navbar mode="booking" onExit={() => onExit()} />
 
-      {/* Main Content Area */}
-      <main className="flex-grow pt-32 pb-20 px-margin-mobile md:px-margin-desktop flex flex-col items-center max-w-container-max mx-auto w-full">
+      <main className="flex-grow pt-20 md:pt-24 pb-12 px-4 md:px-margin-desktop max-w-2xl mx-auto w-full">
         {!isSubmitted ? (
-          <>
-            {/* Progress Stepper */}
-            <div className="w-full max-w-2xl mb-12">
-              <div className="flex justify-between items-center relative">
-                {/* Stepper Progress Lines */}
-                <div className="absolute top-1/2 left-0 w-full h-0.5 bg-surface-container-high -z-10 -translate-y-1/2 rounded-full"></div>
-                <div
-                  className="absolute top-1/2 left-0 h-0.5 bg-primary -z-10 -translate-y-1/2 transition-all duration-500 rounded-full"
-                  style={{ width: `${progressPercent}%` }}
-                ></div>
-
-                {/* Step 1 Node */}
-                <div className="flex flex-col items-center gap-2">
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all border-2 ${
-                      currentStep >= 1
-                        ? 'bg-primary text-white border-primary shadow-sm'
-                        : 'bg-surface-container-high text-on-surface-variant border-transparent'
-                    }`}
-                  >
-                    1
-                  </div>
-                  <span
-                    className={`font-label-sm text-xs md:text-label-sm ${
-                      currentStep >= 1 ? 'text-primary font-semibold' : 'text-on-surface-variant'
-                    }`}
-                  >
-                    Contact
-                  </span>
-                </div>
-
-                {/* Step 2 Node */}
-                <div className="flex flex-col items-center gap-2">
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all border-2 ${
-                      currentStep >= 2
-                        ? 'bg-primary text-white border-primary shadow-sm'
-                        : 'bg-surface-container-high text-on-surface-variant border-transparent'
-                    }`}
-                  >
-                    2
-                  </div>
-                  <span
-                    className={`font-label-sm text-xs md:text-label-sm ${
-                      currentStep >= 2 ? 'text-primary font-semibold' : 'text-on-surface-variant'
-                    }`}
-                  >
-                    Details
-                  </span>
-                </div>
-
-                {/* Step 3 Node */}
-                <div className="flex flex-col items-center gap-2">
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all border-2 ${
-                      currentStep >= 3
-                        ? 'bg-primary text-white border-primary shadow-sm'
-                        : 'bg-surface-container-high text-on-surface-variant border-transparent'
-                    }`}
-                  >
-                    3
-                  </div>
-                  <span
-                    className={`font-label-sm text-xs md:text-label-sm ${
-                      currentStep >= 3 ? 'text-primary font-semibold' : 'text-on-surface-variant'
-                    }`}
-                  >
-                    Service
-                  </span>
-                </div>
-
-                {/* Step 4 Node */}
-                <div className="flex flex-col items-center gap-2">
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all border-2 ${
-                      currentStep >= 4
-                        ? 'bg-primary text-white border-primary shadow-sm'
-                        : 'bg-surface-container-high text-on-surface-variant border-transparent'
-                    }`}
-                  >
-                    4
-                  </div>
-                  <span
-                    className={`font-label-sm text-xs md:text-label-sm ${
-                      currentStep >= 4 ? 'text-primary font-semibold' : 'text-on-surface-variant'
-                    }`}
-                  >
-                    Confirm
-                  </span>
-                </div>
-              </div>
+          <div className="space-y-5">
+            {/* Step Counter & Pill Progress */}
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-on-surface-variant">
+                Book an Appointment
+              </span>
+              <span className="font-bold text-accent">
+                Step {currentStep} of {totalSteps}
+              </span>
             </div>
 
-            {/* Form Steps Card Container */}
-            <div className="w-full max-w-3xl glass-card rounded-xl p-8 md:p-12 min-h-[500px] flex flex-col justify-between">
-              <div>
-                {/* Step 1: Contact Information */}
-                {currentStep === 1 && (
-                  <section className="step-transition space-y-8 animate-fadeIn">
-                    <div className="text-center md:text-left">
-                      <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-2">
-                        Welcome
-                      </h1>
-                      <p className="text-secondary font-body-lg text-body-lg">
-                        Tell us a bit about yourself and your child to get started.
-                      </p>
+            <div className="grid grid-cols-4 gap-1.5 text-[11px] sm:text-xs font-semibold text-center">
+              {STEP_LABELS.map((label, idx) => {
+                const stepNum = idx + 1;
+                const isActive = stepNum <= currentStep;
+                return (
+                  <div
+                    key={label}
+                    className={`py-2 px-1 rounded-lg transition-colors truncate ${
+                      isActive
+                        ? 'bg-primary text-on-primary'
+                        : 'bg-surface-container-lowest border border-outline-variant text-on-surface-variant'
+                    }`}
+                  >
+                    {label}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Card Container */}
+            <div className="clinical-card rounded-2xl p-5 sm:p-8 space-y-6">
+              {/* Step 1: Contact */}
+              {currentStep === 1 && (
+                <section className="step-transition space-y-5">
+                  <div>
+                    <h1 className="font-headline-md text-xl sm:text-2xl font-bold text-primary">
+                      Parent &amp; Child Details
+                    </h1>
+                    <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                      Tell us a bit about yourself and your child to get started.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-on-surface-variant">
+                        Parent / Guardian Name
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.parentName}
+                        onChange={(e) => handleInputChange('parentName', e.target.value)}
+                        placeholder="Full name"
+                        className={`w-full bg-background border rounded-xl px-3.5 py-2.5 text-sm text-on-background ${
+                          errors.parentName ? 'border-error' : 'border-outline-variant'
+                        }`}
+                      />
+                      {errors.parentName && (
+                        <p className="text-error text-xs font-semibold">{errors.parentName}</p>
+                      )}
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="font-label-sm text-label-sm text-outline">
-                          Parent/Guardian Name
-                        </label>
-                        <input
-                          className={`w-full bg-surface-container-low border-2 rounded-lg p-4 text-on-surface placeholder-outline-variant transition-all ${
-                            errors.parentName ? 'border-error ring-1 ring-error/20' : 'border-transparent focus:border-primary/50'
-                          }`}
-                          value={formData.parentName}
-                          onChange={(e) => handleInputChange('parentName', e.target.value)}
-                          placeholder="Full name"
-                          type="text"
-                        />
-                        {errors.parentName && (
-                          <p className="text-error text-xs font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            {errors.parentName}
-                          </p>
-                        )}
-                      </div>
 
-                      <div className="space-y-2">
-                        <label className="font-label-sm text-label-sm text-outline">
-                          Child's Name
-                        </label>
-                        <input
-                          className={`w-full bg-surface-container-low border-2 rounded-lg p-4 text-on-surface placeholder-outline-variant transition-all ${
-                            errors.childName ? 'border-error ring-1 ring-error/20' : 'border-transparent focus:border-primary/50'
-                          }`}
-                          value={formData.childName}
-                          onChange={(e) => handleInputChange('childName', e.target.value)}
-                          placeholder="First & Last name"
-                          type="text"
-                        />
-                        {errors.childName && (
-                          <p className="text-error text-xs font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            {errors.childName}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="font-label-sm text-label-sm text-outline">
-                          Email Address
-                        </label>
-                        <input
-                          className={`w-full bg-surface-container-low border-2 rounded-lg p-4 text-on-surface placeholder-outline-variant transition-all ${
-                            errors.email ? 'border-error ring-1 ring-error/20' : 'border-transparent focus:border-primary/50'
-                          }`}
-                          value={formData.email}
-                          onChange={(e) => handleInputChange('email', e.target.value)}
-                          placeholder="example@email.com"
-                          type="email"
-                        />
-                        {errors.email && (
-                          <p className="text-error text-xs font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            {errors.email}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="font-label-sm text-label-sm text-outline">
-                          Phone Number
-                        </label>
-                        <input
-                          className={`w-full bg-surface-container-low border-2 rounded-lg p-4 text-on-surface placeholder-outline-variant transition-all ${
-                            errors.phone ? 'border-error ring-1 ring-error/20' : 'border-transparent focus:border-primary/50'
-                          }`}
-                          value={formData.phone}
-                          onChange={(e) => handleInputChange('phone', e.target.value)}
-                          placeholder="+1 (555) 000-0000"
-                          type="tel"
-                        />
-                        {errors.phone && (
-                          <p className="text-error text-xs font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            {errors.phone}
-                          </p>
-                        )}
-                      </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-on-surface-variant">
+                        Child&apos;s Name
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.childName}
+                        onChange={(e) => handleInputChange('childName', e.target.value)}
+                        placeholder="First & last name"
+                        className={`w-full bg-background border rounded-xl px-3.5 py-2.5 text-sm text-on-background ${
+                          errors.childName ? 'border-error' : 'border-outline-variant'
+                        }`}
+                      />
+                      {errors.childName && (
+                        <p className="text-error text-xs font-semibold">{errors.childName}</p>
+                      )}
                     </div>
-                  </section>
-                )}
 
-                {/* Step 2: Date, Place & Mode */}
-                {currentStep === 2 && (
-                  <section className="step-transition space-y-8 animate-fadeIn">
-                    <div className="text-center md:text-left">
-                      <h2 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-2">
-                        Scheduling
-                      </h2>
-                      <p className="text-secondary font-body-lg text-body-lg">
-                        When and where would you like the session to take place?
-                      </p>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-on-surface-variant">
+                        Email Address
+                      </label>
+                      <input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => handleInputChange('email', e.target.value)}
+                        placeholder="parent@email.com"
+                        className={`w-full bg-background border rounded-xl px-3.5 py-2.5 text-sm text-on-background ${
+                          errors.email ? 'border-error' : 'border-outline-variant'
+                        }`}
+                      />
+                      {errors.email && (
+                        <p className="text-error text-xs font-semibold">{errors.email}</p>
+                      )}
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                      {/* Date Picker */}
-                      <div className="space-y-4">
-                        <label className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                          Select a Date
-                        </label>
-                        <div className="bg-surface-container-low rounded-xl p-4 border border-surface-variant/20 shadow-inner">
-                          <div className="flex justify-between items-center mb-4">
-                            <span className="font-title-lg text-primary font-bold">
-                              {new Date(viewedYear, viewedMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-                            </span>
-                            <div className="flex gap-2 text-secondary">
-                              {(() => {
-                                const today = new Date();
-                                const isPrevDisabled = viewedYear === today.getFullYear() && viewedMonth === today.getMonth();
-                                return (
-                                  <button
-                                    type="button"
-                                    disabled={isPrevDisabled}
-                                    onClick={handlePrevMonth}
-                                    className={`material-symbols-outlined transition-all ${
-                                      isPrevDisabled ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:text-primary'
-                                    }`}
-                                  >
-                                    chevron_left
-                                  </button>
-                                );
-                              })()}
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-on-surface-variant">
+                        Phone / WhatsApp
+                      </label>
+                      <input
+                        type="tel"
+                        value={formData.phone}
+                        onChange={(e) => handleInputChange('phone', e.target.value)}
+                        placeholder="+91 or +971"
+                        className={`w-full bg-background border rounded-xl px-3.5 py-2.5 text-sm text-on-background ${
+                          errors.phone ? 'border-error' : 'border-outline-variant'
+                        }`}
+                      />
+                      {errors.phone && (
+                        <p className="text-error text-xs font-semibold">{errors.phone}</p>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* Step 2: Scheduling */}
+              {currentStep === 2 && (
+                <section className="step-transition space-y-5">
+                  <div>
+                    <h2 className="font-headline-md text-xl sm:text-2xl font-bold text-primary">
+                      Choose Date &amp; Mode
+                    </h2>
+                    <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                      Select In-Person Clinic or Telehealth (IST / GST).
+                    </p>
+                  </div>
+
+                  {/* Mode Toggle */}
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-background border border-outline-variant text-xs">
+                    <button
+                      type="button"
+                      onClick={() => handleInputChange('sessionMode', 'inperson')}
+                      className={`py-2.5 rounded-lg font-bold transition-all cursor-pointer ${
+                        formData.sessionMode === 'inperson'
+                          ? 'bg-primary text-on-primary shadow-sm'
+                          : 'text-on-surface-variant hover:text-primary'
+                      }`}
+                    >
+                      In-Person Clinic
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleInputChange('sessionMode', 'online')}
+                      className={`py-2.5 rounded-lg font-bold transition-all cursor-pointer ${
+                        formData.sessionMode === 'online'
+                          ? 'bg-primary text-on-primary shadow-sm'
+                          : 'text-on-surface-variant hover:text-primary'
+                      }`}
+                    >
+                      Telehealth (Online)
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {/* Calendar */}
+                    <div className="bg-background rounded-xl p-3.5 border border-outline-variant">
+                      <div className="flex justify-between items-center mb-3">
+                        <span className="font-bold text-sm text-primary">
+                          {new Date(viewedYear, viewedMonth).toLocaleDateString('en-US', {
+                            month: 'long',
+                            year: 'numeric',
+                          })}
+                        </span>
+                        <div className="flex gap-1">
+                          {(() => {
+                            const today = new Date();
+                            const isPrevDisabled =
+                              viewedYear === today.getFullYear() &&
+                              viewedMonth === today.getMonth();
+                            return (
                               <button
                                 type="button"
-                                onClick={handleNextMonth}
-                                className="material-symbols-outlined cursor-pointer hover:text-primary transition-all"
+                                disabled={isPrevDisabled}
+                                onClick={handlePrevMonth}
+                                className={`p-1 rounded-lg ${
+                                  isPrevDisabled
+                                    ? 'opacity-30 cursor-not-allowed'
+                                    : 'hover:bg-surface-container-low cursor-pointer text-primary'
+                                }`}
                               >
-                                chevron_right
+                                <span className="material-symbols-outlined text-[18px] block">
+                                  chevron_left
+                                </span>
                               </button>
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-7 gap-1 text-center text-label-sm mb-2 font-bold text-outline">
-                            <div>M</div>
-                            <div>T</div>
-                            <div>W</div>
-                            <div>T</div>
-                            <div>F</div>
-                            <div>S</div>
-                            <div>S</div>
-                          </div>
-                          <div className="grid grid-cols-7 gap-1.5 text-center text-sm">
-                            {renderCalendar()}
-                          </div>
-                        </div>
-                        {errors.selectedDate && (
-                          <p className="text-error text-xs font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            {errors.selectedDate}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Mode Toggle & Times */}
-                      <div className="space-y-6">
-                        <div className="space-y-4">
-                          <label className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                            Session Mode
-                          </label>
-                          <div className="flex p-1 bg-surface-container rounded-full border border-surface-variant/20">
-                            <button
-                              type="button"
-                              onClick={() => handleInputChange('sessionMode', 'inperson')}
-                              className={`flex-1 py-3 rounded-full text-label-sm font-semibold transition-all ${
-                                formData.sessionMode === 'inperson'
-                                  ? 'bg-white text-primary shadow-sm'
-                                  : 'text-secondary hover:text-primary'
-                              }`}
-                            >
-                              In-Person
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleInputChange('sessionMode', 'online')}
-                              className={`flex-1 py-3 rounded-full text-label-sm font-semibold transition-all ${
-                                formData.sessionMode === 'online'
-                                  ? 'bg-white text-primary shadow-sm'
-                                  : 'text-secondary hover:text-primary'
-                              }`}
-                            >
-                              Telehealth
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="space-y-4">
-                          <label className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                            Available Times
-                          </label>
-                          <div className="grid grid-cols-2 gap-3">
-                            {['09:00 AM', '11:30 AM', '02:00 PM', '04:30 PM'].map((time) => {
-                              const isSelected = formData.selectedTime === time;
-                              return (
-                                <button
-                                  key={time}
-                                  type="button"
-                                  onClick={() => handleInputChange('selectedTime', time)}
-                                  className={`p-3 border-2 rounded-lg text-label-sm font-semibold transition-all ${
-                                    isSelected
-                                      ? 'border-primary bg-primary-container/20 text-primary'
-                                      : 'border-outline-variant hover:border-primary text-on-surface-variant'
-                                  }`}
-                                >
-                                  {time}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          {errors.selectedTime && (
-                            <p className="text-error text-xs font-semibold flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[14px]">error</span>
-                              {errors.selectedTime}
-                            </p>
-                          )}
+                            );
+                          })()}
+                          <button
+                            type="button"
+                            onClick={handleNextMonth}
+                            className="p-1 rounded-lg hover:bg-surface-container-low cursor-pointer text-primary"
+                          >
+                            <span className="material-symbols-outlined text-[18px] block">
+                              chevron_right
+                            </span>
+                          </button>
                         </div>
                       </div>
+                      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-on-surface-variant mb-1.5">
+                        <div>M</div>
+                        <div>T</div>
+                        <div>W</div>
+                        <div>T</div>
+                        <div>F</div>
+                        <div>S</div>
+                        <div>S</div>
+                      </div>
+                      <div className="grid grid-cols-7 gap-1">{renderCalendar()}</div>
                     </div>
-                  </section>
-                )}
 
-                {/* Step 3: Service Selection & Notes */}
-                {currentStep === 3 && (
-                  <section className="step-transition space-y-8 animate-fadeIn">
-                    <div className="text-center md:text-left">
-                      <h2 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-2">
-                        Service Selection
-                      </h2>
-                      <p className="text-secondary font-body-lg text-body-lg">
-                        How can we support your child's developmental journey?
-                      </p>
-                    </div>
-                    <div className="space-y-8">
-                      <div className="flex flex-wrap gap-3">
-                        {[
-                          'Speech Therapy',
-                          'Occupational Therapy',
-                          'Behavioral Analysis',
-                          'Sensory Integration',
-                          'Early Intervention',
-                        ].map((service) => {
-                          const isSelected = formData.selectedService === service;
+                    {/* Time Slots */}
+                    <div className="space-y-3">
+                      <label className="text-xs font-semibold text-on-surface-variant block">
+                        Available Slots
+                      </label>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {TIME_SLOTS.map((time) => {
+                          const isSelected = formData.selectedTime === time;
                           return (
                             <button
-                              key={service}
+                              key={time}
                               type="button"
-                              onClick={() => handleInputChange('selectedService', service)}
-                              className={`px-6 py-3 rounded-full border-2 font-semibold text-label-sm transition-all ${
+                              onClick={() => handleInputChange('selectedTime', time)}
+                              className={`py-3 px-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                                 isSelected
-                                  ? 'border-primary bg-primary text-white shadow-md'
-                                  : 'border-outline-variant text-secondary hover:border-primary hover:text-primary'
+                                  ? 'bg-primary text-on-primary border-primary shadow-sm'
+                                  : 'bg-background border-outline-variant text-on-background hover:border-primary'
                               }`}
                             >
-                              {service}
+                              {time}
                             </button>
                           );
                         })}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* Step 3: Pathway Selection */}
+              {currentStep === 3 && (
+                <section className="step-transition space-y-5">
+                  <div>
+                    <h2 className="font-headline-md text-xl sm:text-2xl font-bold text-primary">
+                      Select Care Pathway
+                    </h2>
+                    <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                      Choose the area where we can best support your family.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    {PATHWAYS.map((pathway) => {
+                      const isSelected = formData.selectedService === pathway.id;
+                      return (
                         <button
+                          key={pathway.id}
                           type="button"
-                          onClick={() => handleInputChange('selectedService', 'Speech Therapy')} // Defaults back or triggers help
-                          className="px-6 py-3 rounded-full border border-outline-variant bg-surface-container-low text-tertiary font-semibold text-label-sm hover:bg-surface-container transition-all flex items-center gap-2"
+                          onClick={() => handleInputChange('selectedService', pathway.id)}
+                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-primary text-on-primary border-primary font-bold shadow-sm'
+                              : 'bg-background border-outline-variant text-on-background font-semibold hover:border-primary'
+                          }`}
                         >
-                          <span className="material-symbols-outlined text-[18px]">help_outline</span>
-                          Need Guidance?
+                          {pathway.title}
                         </button>
-                      </div>
-                      {errors.selectedService && (
-                        <p className="text-error text-xs font-semibold flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[14px]">error</span>
-                          {errors.selectedService}
-                        </p>
-                      )}
+                      );
+                    })}
+                  </div>
 
-                      <div className="space-y-4">
-                        <label className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                          Additional Notes (Optional)
-                        </label>
-                        <textarea
-                          className="w-full bg-surface-container-low border border-transparent focus:border-primary/50 rounded-xl p-4 text-on-surface placeholder-outline-variant resize-none transition-all"
-                          value={formData.notes}
-                          onChange={(e) => handleInputChange('notes', e.target.value)}
-                          placeholder="Share any specific concerns or current goals for your child..."
-                          rows="4"
-                        ></textarea>
-                      </div>
-                    </div>
-                  </section>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('selectedService', GUIDANCE_PATHWAY)}
+                    className={`w-full p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                      formData.selectedService === GUIDANCE_PATHWAY
+                        ? 'bg-accent text-white border-accent shadow-sm'
+                        : 'bg-accent-soft border-outline-variant text-accent hover:border-accent'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[18px]">help_outline</span>
+                    <span>Not Sure — Help Me Choose (15-Min Guidance)</span>
+                  </button>
 
-                {/* Step 4: Confirmation Screen */}
-                {currentStep === 4 && (
-                  <section className="step-transition space-y-8 animate-fadeIn">
-                    <div className="text-center">
-                      <h2 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-2">
-                        Confirm Your Visit
-                      </h2>
-                      <p className="text-secondary font-body-lg text-body-lg">
-                        Please review your appointment summary below.
-                      </p>
-                    </div>
-                    <div className="bg-surface-container/50 rounded-2xl p-8 border border-white/40 shadow-sm space-y-6">
-                      <div className="flex flex-col md:flex-row justify-between border-b border-outline-variant pb-6 gap-6">
-                        <div>
-                          <p className="text-outline font-label-sm uppercase tracking-widest mb-1">
-                            Patient & Contact
-                          </p>
-                          <h3 className="font-headline-md-mobile text-primary font-bold">
-                            {formData.childName} (Parent: {formData.parentName})
-                          </h3>
-                          <p className="text-secondary font-medium mt-1">
-                            {formData.email} • {formData.phone}
-                          </p>
-                        </div>
-                        <div className="text-left md:text-right">
-                          <p className="text-outline font-label-sm uppercase tracking-widest mb-1">
-                            Service
-                          </p>
-                          <span className="inline-block bg-primary-fixed text-on-primary-fixed-variant px-4 py-1 rounded-full font-semibold text-label-sm mt-1 border border-primary/20">
-                            {formData.selectedService}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center text-primary">
-                            <span className="material-symbols-outlined">calendar_today</span>
-                          </div>
-                          <div>
-                            <p className="text-outline font-label-sm uppercase">Date & Time</p>
-                            <p className="font-title-lg text-on-surface font-semibold">
-                              {formatSelectedDate()} • {formData.selectedTime}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center text-primary">
-                            <span className="material-symbols-outlined">location_on</span>
-                          </div>
-                          <div>
-                            <p className="text-outline font-label-sm uppercase">Mode</p>
-                            <p className="font-title-lg text-on-surface font-semibold">
-                              {formData.sessionMode === 'inperson' ? 'In-Person Clinic' : 'Telehealth'}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      {formData.notes && (
-                        <div className="border-t border-outline-variant/50 pt-4 mt-2">
-                          <p className="text-outline font-label-sm uppercase mb-1">Additional Notes</p>
-                          <p className="text-on-surface-variant italic font-body-md">
-                            "{formData.notes}"
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                    <div className="bg-surface-container-lowest p-4 rounded-xl border border-primary/10 flex gap-4">
-                      <span className="material-symbols-outlined text-primary">info</span>
-                      <p className="text-on-surface-variant font-label-sm">
-                        A confirmation email will be sent upon booking with preparation steps for your child's first visit.
-                      </p>
-                    </div>
-                  </section>
-                )}
-              </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-on-surface-variant block">
+                      Additional Notes (Optional)
+                    </label>
+                    <textarea
+                      rows="3"
+                      value={formData.notes}
+                      onChange={(e) => handleInputChange('notes', e.target.value)}
+                      placeholder="Share any specific concerns or goals for your child..."
+                      className="w-full bg-background border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-background resize-none"
+                    />
+                  </div>
+                </section>
+              )}
 
-              {/* Navigation Controls */}
-              <div className="mt-12 pt-6 flex justify-between items-center border-t border-surface-variant/20">
+              {/* Step 4: Confirm */}
+              {currentStep === 4 && (
+                <section className="step-transition space-y-5">
+                  <div>
+                    <h2 className="font-headline-md text-xl sm:text-2xl font-bold text-primary">
+                      Confirm Appointment
+                    </h2>
+                    <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                      Please review your details before submitting.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-background border border-outline-variant space-y-3 text-xs sm:text-sm">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-on-surface-variant">Parent / Child</span>
+                      <strong className="text-right text-on-background">
+                        {formData.parentName} • {formData.childName}
+                      </strong>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-on-surface-variant">Contact</span>
+                      <strong className="text-right text-on-background">
+                        {formData.email} • {formData.phone}
+                      </strong>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-on-surface-variant">Pathway</span>
+                      <strong className="text-right text-accent">{formData.selectedService}</strong>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-on-surface-variant">Mode</span>
+                      <strong className="text-right text-on-background">
+                        {formData.sessionMode === 'inperson'
+                          ? 'In-Person Clinic'
+                          : 'Telehealth (Online)'}
+                      </strong>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-on-surface-variant">Date &amp; Time</span>
+                      <strong className="text-right text-on-background">
+                        {formatSelectedDate()} • {formData.selectedTime}
+                      </strong>
+                    </div>
+                    {formData.notes && (
+                      <div className="pt-2 border-t border-outline-variant">
+                        <span className="text-on-surface-variant block mb-0.5">Notes</span>
+                        <p className="italic text-on-background">&ldquo;{formData.notes}&rdquo;</p>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {/* Navigation Footer */}
+              <div className="pt-4 border-t border-outline-variant flex items-center justify-between">
                 <button
                   type="button"
                   onClick={handleBack}
-                  className={`text-secondary font-semibold hover:text-primary transition-colors flex items-center gap-2 ${
+                  className={`text-xs sm:text-sm font-semibold text-on-surface-variant hover:text-primary cursor-pointer inline-flex items-center gap-1 ${
                     currentStep === 1 ? 'invisible' : 'visible'
                   }`}
                 >
-                  <span className="material-symbols-outlined">arrow_back</span> Back
+                  <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                  <span>Back</span>
                 </button>
-                <div className="flex gap-4 items-center">
-                  <span className="text-outline font-label-sm hidden md:block">
-                    Step {currentStep} of {totalSteps}
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="min-h-11 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-primary text-on-primary shadow-sm hover:opacity-95 active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <span>{currentStep === totalSteps ? 'Confirm Appointment' : 'Continue'}</span>
+                  <span className="material-symbols-outlined text-[18px]">
+                    {currentStep === totalSteps ? 'check' : 'arrow_forward'}
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className="bg-primary text-white font-bold px-8 md:px-12 py-4 rounded-full shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 transition-all flex items-center gap-3 cursor-pointer"
-                  >
-                    <span>{currentStep === totalSteps ? 'Confirm Appointment' : 'Continue'}</span>
-                    <span className="material-symbols-outlined">arrow_forward</span>
-                  </button>
-                </div>
+                </button>
               </div>
             </div>
-          </>
+          </div>
         ) : (
-          /* Success State (Final) */
-          <section className="step-transition text-center space-y-8 py-10 animate-fadeIn max-w-lg glass-card rounded-xl p-12">
-            <div className="relative inline-block">
-              <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto mb-6 scale-110 shadow-lg">
-                <span className="material-symbols-outlined text-white text-5xl font-bold">check</span>
-              </div>
-              <div className="absolute inset-0 bg-primary/20 rounded-full animate-ping -z-10"></div>
+          <section className="clinical-card rounded-2xl p-8 text-center space-y-4 max-w-md mx-auto">
+            <div className="w-14 h-14 rounded-full bg-accent text-white flex items-center justify-center mx-auto shadow-md">
+              <span className="material-symbols-outlined text-3xl">check</span>
             </div>
-            <div className="space-y-4">
-              <h2 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary font-bold">
-                Booking Confirmed!
-              </h2>
-              <p className="text-secondary font-body-lg text-body-lg max-w-md mx-auto">
-                We're excited to support your family, <strong>{formData.parentName}</strong>. A calendar invite and intake forms for <strong>{formData.childName}</strong> have been sent to <strong>{formData.email}</strong>.
-              </p>
-            </div>
-            <div className="pt-8">
+            <h2 className="font-headline-md text-2xl font-bold text-primary">
+              Appointment Confirmed!
+            </h2>
+            <p className="text-sm text-on-surface-variant leading-relaxed">
+              Thank you, <strong className="text-on-background">{formData.parentName}</strong>.
+              Confirmation and intake details for{' '}
+              <strong className="text-on-background">{formData.childName}</strong> have been sent to{' '}
+              <strong className="text-on-background">{formData.email}</strong>.
+            </p>
+            <div className="pt-2 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
-                onClick={onExit || resetForm}
-                className="bg-primary text-white font-bold px-10 py-4 rounded-full hover:shadow-xl transition-all hover:scale-105 cursor-pointer shadow-md"
+                onClick={resetForm}
+                className="px-5 py-2.5 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface-variant hover:text-primary cursor-pointer"
               >
-                Return to Dashboard
+                Book Another
+              </button>
+              <button
+                type="button"
+                onClick={() => onExit()}
+                className="px-6 py-2.5 rounded-xl text-xs font-bold bg-primary text-on-primary cursor-pointer"
+              >
+                Return to Home
               </button>
             </div>
           </section>
         )}
       </main>
 
-      {/* Footer */}
-      <footer id="contact" className="bg-surface-container w-full px-4 md:px-margin-desktop py-8 md:py-20 border-t border-surface-variant/20">
-        <div className="max-w-container-max mx-auto grid grid-cols-4 gap-2 sm:gap-6 md:gap-gutter mb-6 md:mb-16">
-          <div className="col-span-1">
-            <div className="font-headline-md text-headline-md font-bold text-primary mb-2 md:mb-6 flex items-center">
-              <img
-                alt="Speech & Development Care Center Logo"
-                className="h-6 sm:h-8 md:h-16 w-auto object-contain"
-                src="/logo.jpeg"
-              />
-            </div>
-            <p className="text-on-surface-variant font-body-md mb-2 md:mb-6 leading-relaxed text-[8px] sm:text-xs md:text-sm block">
-              Compassionate expertise for speech and developmental milestones.
-            </p>
-            <div className="flex gap-1.5 md:gap-4">
-              <a
-                className="w-5 h-5 sm:w-10 sm:h-10 rounded-full bg-surface-container-high flex items-center justify-center hover:text-primary transition-colors border border-surface-variant/10 text-secondary"
-                href="#"
-              >
-                <span className="material-symbols-outlined text-[10px] sm:text-[20px]">public</span>
-              </a>
-              <a
-                className="w-5 h-5 sm:w-10 sm:h-10 rounded-full bg-surface-container-high flex items-center justify-center hover:text-primary transition-colors border border-surface-variant/10 text-secondary"
-                href="#"
-              >
-                <span className="material-symbols-outlined text-[10px] sm:text-[20px]">share</span>
-              </a>
-            </div>
-          </div>
-          <div className="block">
-            <h4 className="font-title-lg text-primary font-bold mb-2 md:mb-6 text-[10px] sm:text-base md:text-lg">Practice</h4>
-            <ul className="space-y-1 sm:space-y-4 text-[9px] sm:text-sm text-on-surface-variant">
-              <li>
-                <a className="hover:text-primary underline transition-all" href="#">
-                  About Us
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-primary underline transition-all" href="#">
-                  Our Team
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-primary underline transition-all" href="#">
-                  Careers
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-primary underline transition-all" href="#">
-                  Patient Portal
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-title-lg text-primary font-bold mb-2 md:mb-6 text-[10px] sm:text-base md:text-lg">Contact</h4>
-            <ul className="space-y-1 sm:space-y-4 text-on-surface-variant text-[9px] sm:text-sm">
-              <li className="flex gap-1 md:gap-2">
-                <span className="material-symbols-outlined text-primary text-[10px] sm:text-base">call</span>
-                <span className="flex flex-col">
-                  <a className="hover:text-primary" href="tel:+919591443235">+91 95914 43235</a>
-                  <a className="hover:text-primary" href="tel:+971545957404">+971 54 595 7404</a>
-                </span>
-              </li>
-              <li className="flex gap-1 md:gap-2">
-                <span className="material-symbols-outlined text-primary text-[10px] sm:text-base">mail</span>
-                <a className="break-all hover:text-primary" href="mailto:communicasdc@outlook.com">communicasdc@outlook.com</a>
-              </li>
-            </ul>
-          </div>
-          <div className="block">
-            <h4 className="font-title-lg text-primary font-bold mb-2 md:mb-6 text-[10px] sm:text-base md:text-lg">Hours</h4>
-            <ul className="space-y-1 sm:space-y-4 text-on-surface-variant text-[9px] sm:text-sm">
-              <li className="flex justify-between">
-                <span>Mon - Fri:</span> <span>8:00 - 18:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Saturday:</span> <span>9:00 - 14:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Sunday:</span> <span>Closed</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="max-w-container-max mx-auto pt-8 border-t border-outline-variant flex flex-col md:flex-row justify-between items-center gap-4 text-on-surface-variant font-body-md text-xs md:text-sm">
-          <p>© 2024 Speech & Development Care Center. All rights reserved.</p>
-          <div className="flex gap-6">
-            <a className="hover:text-primary transition-all" href="#">
-              Privacy Policy
-            </a>
-            <a className="hover:text-primary transition-all" href="#">
-              Terms of Service
-            </a>
-            <a className="hover:text-primary transition-all" href="#">
-              Accessibility
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer onNavigateSection={(sectionId) => onExit(sectionId)} />
     </div>
   );
 }

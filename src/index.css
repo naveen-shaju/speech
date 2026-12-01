@@ -1,64 +1,71 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #f8f9fe;
+  /* Warm Clinical Modernism Palette */
+  --color-background: #faf9f6;
+  --color-surface: #faf9f6;
+  --color-surface-bright: #faf9f6;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f3f1ec;
+  --color-surface-container: #efece6;
+  --color-surface-container-high: #e8e5de;
+  --color-surface-container-highest: #dfdcd3;
+  --color-surface-variant: #e6e3dc;
+  --color-surface-dim: #d8d5cc;
+
+  --color-on-background: #1a1c20;
+  --color-on-surface: #1a1c20;
+  --color-on-surface-variant: #5a5d65;
   --color-outline: #777683;
-  --color-on-tertiary: #ffffff;
-  --color-on-background: #191c1f;
-  --color-outline-variant: #c7c5d4;
-  --color-inverse-primary: #c0c1ff;
-  --color-tertiary-container: #392d94;
-  --color-on-error-container: #93000a;
+  --color-outline-variant: #e6e3dc;
+
+  /* Brand Indigo (Trust Anchor) */
+  --color-primary: #161b6e;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #2e3192;
+  --color-on-primary-container: #c0c1ff;
   --color-primary-fixed: #e1e0ff;
-  --color-inverse-surface: #2e3134;
-  --color-surface-container: #eceef3;
+  --color-primary-fixed-dim: #c0c1ff;
+  --color-on-primary-fixed: #04006d;
   --color-on-primary-fixed-variant: #373a9b;
-  --color-surface-variant: #e1e2e7;
-  --color-secondary: #585d77;
-  --color-secondary-fixed: #dde1ff;
-  --color-secondary-fixed-dim: #c1c5e3;
-  --color-on-tertiary-container: #a79fff;
-  --color-surface-dim: #d8dadf;
-  --color-on-secondary-fixed-variant: #41455f;
-  --color-secondary-container: #dadefd;
-  --color-tertiary: #220e7e;
+  --color-inverse-primary: #c0c1ff;
+
+  /* Healing Sage-Teal Accent */
+  --color-accent: #1f7a70;
+  --color-accent-soft: #e3f1ef;
+
+  /* Warm Terracotta Highlight */
+  --color-warm: #e07a5f;
+  --color-warm-soft: #fdf1ed;
+
+  --color-secondary: #5a5d65;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #e3f1ef;
+  --color-on-secondary-container: #1f7a70;
+  --color-secondary-fixed: #e3f1ef;
+  --color-secondary-fixed-dim: #b9ddd8;
+  --color-on-secondary-fixed: #0e3b36;
+  --color-on-secondary-fixed-variant: #1f7a70;
+
+  --color-tertiary: #1f7a70;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #185e56;
+  --color-on-tertiary-container: #b9ddd8;
+  --color-tertiary-fixed: #e3f1ef;
+  --color-tertiary-fixed-dim: #b9ddd8;
+  --color-on-tertiary-fixed: #0e3b36;
+  --color-on-tertiary-fixed-variant: #1f7a70;
+
+  --color-error: #ba1a1a;
   --color-on-error: #ffffff;
   --color-error-container: #ffdad6;
-  --color-on-secondary-fixed: #151a31;
-  --color-tertiary-fixed-dim: #c6c0ff;
-  --color-primary-fixed-dim: #c0c1ff;
-  --color-on-tertiary-fixed-variant: #41369d;
-  --color-surface-bright: #f8f9fe;
-  --color-on-surface-variant: #464652;
-  --color-inverse-on-surface: #eff0f5;
-  --color-surface-container-highest: #e1e2e7;
-  --color-surface-container-lowest: #ffffff;
-  --color-on-primary-container: #9da1ff;
-  --color-surface-tint: #4f54b4;
-  --color-tertiary-fixed: #e4dfff;
-  --color-on-secondary-container: #5c617c;
-  --color-surface: #f8f9fe;
-  --color-on-secondary: #ffffff;
-  --color-on-surface: #191c1f;
-  --color-primary-container: #2e3192;
-  --color-surface-container-low: #f2f3f8;
-  --color-on-primary-fixed: #04006d;
-  --color-primary: #15157d;
-  --color-surface-container-high: #e7e8ed;
-  --color-on-primary: #ffffff;
-  --color-error: #ba1a1a;
-  --color-on-tertiary-fixed: #150066;
-
-  --border-radius-DEFAULT: 0.25rem;
-  --border-radius-lg: 0.5rem;
-  --border-radius-xl: 0.75rem;
-  --border-radius-full: 9999px;
+  --color-on-error-container: #93000a;
 
   --spacing-gutter: 24px;
   --spacing-margin-mobile: 20px;
-  --spacing-container-max: 1280px;
+  --spacing-container-max: 1200px;
   --spacing-unit: 8px;
-  --spacing-margin-desktop: 64px;
+  --spacing-margin-desktop: 48px;
 
   --font-headline-md-mobile: "Plus Jakarta Sans", sans-serif;
   --font-body-md: "Inter", sans-serif;
@@ -71,55 +78,21 @@
 }
 
 .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
-@utility glass-card {
-    background-color: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 20px 40px -10px rgba(21, 21, 125, 0.08);
+@utility clinical-card {
+  background-color: #ffffff;
+  border: 1px solid #e6e3dc;
+  box-shadow: 0 4px 20px -4px rgba(22, 27, 110, 0.05);
 }
 
 .step-transition {
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-input:focus, textarea:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(21, 21, 125, 0.1);
+input:focus,
+textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(22, 27, 110, 0.14);
 }
-
-.calendar-day.active {
-    background-color: #15157d;
-    color: white;
-}
-
-.bento-grid {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 12px;
-}
-
-@media (min-width: 768px) {
-    .bento-grid {
-        gap: 24px;
-    }
-}
-
-.bento-item {
-    grid-column: span 12;
-}
-
-.bento-item-4 {
-    grid-column: span 4;
-}
-
-.bento-item-6 {
-    grid-column: span 6;
-}
-
-.bento-item-8 {
-    grid-column: span 8;
-}
-
