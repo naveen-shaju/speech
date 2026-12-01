@@ -53,7 +53,7 @@ export const PATHWAYS = [
     id: 'Parent Consultation',
     title: 'Parent Consultation',
     shortTag: 'Home coaching',
-    badge: 'Caregiver Coaching • Online / Clinic',
+    badge: 'Caregiver Coaching • Online Telehealth',
     icon: 'psychology_alt',
     summary: 'Empowering caregivers with tools and home-based strategies.',
     description:
@@ -61,18 +61,18 @@ export const PATHWAYS = [
   },
 ];
 
-export const GUIDANCE_PATHWAY = 'Not Sure — Need Guidance';
+export const GUIDANCE_PATHWAY = 'Not Sure, Need Guidance';
 
 export const FAQS = [
   {
     question: 'Do you offer online therapy for UAE & India?',
     answer:
-      'Yes! Both in-person clinic visits and live Telehealth sessions are available with flexible IST (India) and GST (UAE) scheduling.',
+      'Yes! Live online Telehealth sessions are available with flexible IST (India) and GST (UAE) scheduling.',
   },
   {
     question: 'What happens in the first 15-minute consultation?',
     answer:
-      "Divyashree listens to your child's communication history, answers your questions, and recommends the best next step — with zero obligation.",
+      "Divyashree listens to your child's communication history, answers your questions, and recommends the best next step with zero obligation.",
   },
   {
     question: 'How are parents involved in the therapy process?',

@@ -40,7 +40,7 @@ export default function Navbar({
         >
           <img
             src="/logo.jpeg"
-            alt="Communica Speech & Development Care Center Logo"
+            alt="Communica Speech & Development Care Logo"
             className="h-9 md:h-11 w-auto rounded-md object-contain shrink-0 bg-white p-0.5 border border-outline-variant"
           />
           <div className="min-w-0">
