@@ -85,13 +85,8 @@ export default function BookingStepper({ onExit }) {
   const sendBookingEmail = async () => {
     const formattedDate = formatSelectedDate();
     const mode = formData.sessionMode === 'inperson' ? 'In-Person Clinic' : 'Telehealth';
-    let accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
-    if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY_HERE') {
-      accessKey = '96d126f7-a0aa-4ff5-859e-92c5edcee3a8';
-    }
-
     const payload = {
-      access_key: accessKey,
+      access_key: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY,
       subject: `New Appointment Booking: ${formData.childName} - Speech & Development Care Center`,
       from_name: formData.parentName,
       email: formData.email,
@@ -860,20 +855,15 @@ Thank you.`,
             <h4 className="font-title-lg text-primary font-bold mb-2 md:mb-6 text-[10px] sm:text-base md:text-lg">Contact</h4>
             <ul className="space-y-1 sm:space-y-4 text-on-surface-variant text-[9px] sm:text-sm">
               <li className="flex gap-1 md:gap-2">
-                <span className="material-symbols-outlined text-primary text-[10px] sm:text-base">location_on</span>
-                <span>
-                  123 Healing Path Way,
-                  <br />
-                  Suite 200, Boston MA
+                <span className="material-symbols-outlined text-primary text-[10px] sm:text-base">call</span>
+                <span className="flex flex-col">
+                  <a className="hover:text-primary" href="tel:+919591443235">+91 95914 43235</a>
+                  <a className="hover:text-primary" href="tel:+971545957404">+971 54 595 7404</a>
                 </span>
               </li>
               <li className="flex gap-1 md:gap-2">
-                <span className="material-symbols-outlined text-primary text-[10px] sm:text-base">call</span>
-                <span>(555) 012-3456</span>
-              </li>
-              <li className="flex gap-1 md:gap-2">
                 <span className="material-symbols-outlined text-primary text-[10px] sm:text-base">mail</span>
-                <span className="break-all">care@speechdevelopment.com</span>
+                <a className="break-all hover:text-primary" href="mailto:communicasdc@outlook.com">communicasdc@outlook.com</a>
               </li>
             </ul>
           </div>
