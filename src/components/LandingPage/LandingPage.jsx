@@ -8,7 +8,7 @@ const CREDENTIALS = [
   { label: 'RCI Registered Speech-Language Pathologist', dotClass: 'bg-accent' },
   { label: 'OPT Level 1 Certified Practitioner', dotClass: 'bg-warm' },
   { label: 'Natural Language Acquisition (GLP Practitioner)', dotClass: 'bg-primary' },
-  { label: '5 Years Clinical Experience (India & UAE)', dotClass: 'bg-accent' },
+  { label: '5 Years Clinical Experience (India)', dotClass: 'bg-accent' },
   { label: 'Parent-Led Home Coaching Specialist', dotClass: 'bg-warm' },
 ];
 
@@ -111,8 +111,9 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
               </h1>
 
               <p className="text-sm md:text-base leading-relaxed text-on-surface-variant max-w-lg">
-                Led by <strong className="text-on-background">Divyashree (MSc SLP)</strong> — specialized
-                support for speech, communication, and developmental milestones at every stage of life.
+                Led by <strong className="text-on-background">Divyashree (MSc SLP)</strong>, offering
+                specialized support for speech, communication, and developmental milestones at every
+                stage of life.
               </p>
 
               {/* Single-Row CTAs */}
@@ -151,21 +152,13 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
               </div>
             </div>
 
-            {/* Hero Visual Card */}
-            <div className="md:col-span-6 rounded-2xl overflow-hidden border border-outline-variant bg-surface-container-lowest shadow-sm">
-              <div className="aspect-[16/10] md:aspect-[5/4] w-full overflow-hidden">
-                <img
-                  src="/hero.jpg"
-                  alt="Communica Speech & Development Care Center"
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
-              <div className="px-4 py-3 flex items-center justify-between text-xs">
-                <span className="font-semibold text-primary">Speech &amp; Development Care</span>
-                <span className="px-2.5 py-0.5 rounded-full font-semibold bg-warm-soft text-warm">
-                  In-Person &amp; Online
-                </span>
-              </div>
+            {/* Hero Visual */}
+            <div className="md:col-span-6">
+              <img
+                src="/hero.jpg"
+                alt="Communica Speech & Development Care"
+                className="w-full h-auto rounded-2xl block"
+              />
             </div>
           </div>
         </section>
@@ -173,20 +166,20 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
         {/* Therapist Portfolio Section */}
         <section
           id="about"
-          className="px-5 md:px-margin-desktop py-7 md:py-12 bg-surface-container-lowest border-t border-b border-outline-variant"
+          className="px-5 md:px-margin-desktop py-6 md:py-12 bg-surface-container-lowest border-t border-b border-outline-variant"
         >
-          <div className="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-10 items-stretch">
-            {/* Editorial Full-Height Portrait */}
+          <div className="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10 items-center">
+            {/* Compact Portrait */}
             <div className="md:col-span-5">
-              <div className="relative rounded-2xl overflow-hidden shadow-md aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px] max-w-sm md:max-w-none mx-auto border border-outline-variant">
+              <div className="relative rounded-2xl overflow-hidden shadow-md bg-white w-full aspect-square md:max-w-sm mx-auto border border-outline-variant">
                 <img
                   src="/therapist.jpg"
                   alt="Divyashree — Speech-Language Pathologist"
                   className="w-full h-full object-cover object-top"
                 />
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5 bg-gradient-to-t from-black/80 via-black/30 to-transparent">
-                  <p className="text-white font-bold text-lg md:text-xl leading-tight">Divyashree</p>
-                  <p className="text-white/85 text-xs font-medium mt-0.5">
+                <div className="absolute bottom-0 left-0 right-0 p-3.5 sm:p-4 bg-gradient-to-t from-black/80 via-black/30 to-transparent">
+                  <p className="text-white font-bold text-base sm:text-lg leading-tight">Divyashree</p>
+                  <p className="text-white/85 text-[11px] sm:text-xs font-medium mt-0.5">
                     Founder &amp; Speech-Language Pathologist
                   </p>
                 </div>
@@ -210,10 +203,10 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
               </blockquote>
 
               <p className="text-sm leading-relaxed text-on-surface-variant">
-                With 5 years of dedicated clinical experience, I am Divyashree — a passionate
+                With 5 years of dedicated clinical experience, I am Divyashree, a passionate
                 Speech-Language Pathologist committed to making a real difference in every child’s
                 communication journey. Too many families navigate this path without proper advice or
-                therapy — and that is exactly the gap I built <strong className="text-on-background">Communica</strong>{' '}
+                therapy, and that is exactly the gap I built <strong className="text-on-background">Communica</strong>{' '}
                 to fill. Here, parents and caregivers are trained, counselled, and empowered to
                 actively support their child’s growth at home every single day.
               </p>

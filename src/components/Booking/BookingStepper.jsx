@@ -17,7 +17,7 @@ export default function BookingStepper({ onExit, initialService }) {
     email: '',
     phone: '',
     selectedDate: new Date().toISOString(),
-    sessionMode: 'inperson',
+    sessionMode: 'online',
     selectedTime: '09:00 AM',
     selectedService: initialService || PATHWAYS[0].id,
     notes: '',
@@ -88,11 +88,14 @@ export default function BookingStepper({ onExit, initialService }) {
   };
 
   const sendBookingEmail = async () => {
+    // Set VITE_SEND_EMAILS=false locally to test bookings without using email quota.
+    if (import.meta.env.VITE_SEND_EMAILS === 'false') return;
+
     const formattedDate = formatSelectedDate();
-    const mode = formData.sessionMode === 'inperson' ? 'In-Person Clinic' : 'Telehealth';
+    const mode = 'Online Telehealth';
     const payload = {
       access_key: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY,
-      subject: `New Appointment Booking: ${formData.childName} - Speech & Development Care Center`,
+      subject: `New Appointment Booking: ${formData.childName} - Speech & Development Care`,
       from_name: formData.parentName,
       email: formData.email,
       message: `Dear Admin,
@@ -125,6 +128,29 @@ Thank you.`,
     } catch (error) {
       console.error('Error sending email:', error);
     }
+
+    try {
+      await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+          template_id: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+          user_id: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+          template_params: {
+            to_email: formData.email,
+            patient_name: formData.parentName,
+            child_name: formData.childName,
+            date: formattedDate,
+            time: formData.selectedTime,
+            mode,
+            service: formData.selectedService,
+          },
+        }),
+      });
+    } catch (error) {
+      console.error('Error sending patient email:', error);
+    }
   };
 
   const handleNext = () => {
@@ -149,7 +175,7 @@ Thank you.`,
       email: '',
       phone: '',
       selectedDate: new Date().toISOString(),
-      sessionMode: 'inperson',
+      sessionMode: 'online',
       selectedTime: '09:00 AM',
       selectedService: initialService || PATHWAYS[0].id,
       notes: '',
@@ -239,7 +265,7 @@ Thank you.`,
     <div className="bg-background text-on-background font-body-md min-h-screen flex flex-col overflow-x-hidden">
       <Navbar mode="booking" onExit={() => onExit()} />
 
-      <main className="flex-grow pt-20 md:pt-24 pb-12 px-4 md:px-margin-desktop max-w-2xl mx-auto w-full">
+      <main className="flex-grow pt-20 md:pt-24 pb-24 md:pb-12 px-4 md:px-margin-desktop max-w-2xl mx-auto w-full">
         {!isSubmitted ? (
           <div className="space-y-5">
             {/* Step Counter & Pill Progress */}
@@ -366,37 +392,17 @@ Thank you.`,
                 <section className="step-transition space-y-5">
                   <div>
                     <h2 className="font-headline-md text-xl sm:text-2xl font-bold text-primary">
-                      Choose Date &amp; Mode
+                      Choose Date &amp; Time
                     </h2>
                     <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-                      Select In-Person Clinic or Telehealth (IST / GST).
+                      Select your preferred date and time for an Online Telehealth session (IST / GST).
                     </p>
                   </div>
 
-                  {/* Mode Toggle */}
-                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-background border border-outline-variant text-xs">
-                    <button
-                      type="button"
-                      onClick={() => handleInputChange('sessionMode', 'inperson')}
-                      className={`py-2.5 rounded-lg font-bold transition-all cursor-pointer ${
-                        formData.sessionMode === 'inperson'
-                          ? 'bg-primary text-on-primary shadow-sm'
-                          : 'text-on-surface-variant hover:text-primary'
-                      }`}
-                    >
-                      In-Person Clinic
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleInputChange('sessionMode', 'online')}
-                      className={`py-2.5 rounded-lg font-bold transition-all cursor-pointer ${
-                        formData.sessionMode === 'online'
-                          ? 'bg-primary text-on-primary shadow-sm'
-                          : 'text-on-surface-variant hover:text-primary'
-                      }`}
-                    >
-                      Telehealth (Online)
-                    </button>
+                  {/* Online-Only Session Indicator */}
+                  <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent-soft border border-outline-variant text-xs font-semibold text-accent">
+                    <span className="material-symbols-outlined text-[16px]">videocam</span>
+                    <span>Online Telehealth Session (Video Consultation)</span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -504,7 +510,7 @@ Thank you.`,
                           key={pathway.id}
                           type="button"
                           onClick={() => handleInputChange('selectedService', pathway.id)}
-                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          className={`min-h-14 flex items-center p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-primary text-on-primary border-primary font-bold shadow-sm'
                               : 'bg-background border-outline-variant text-on-background font-semibold hover:border-primary'
@@ -519,14 +525,14 @@ Thank you.`,
                   <button
                     type="button"
                     onClick={() => handleInputChange('selectedService', GUIDANCE_PATHWAY)}
-                    className={`w-full p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                    className={`w-full p-3 rounded-xl border text-xs font-semibold text-left transition-all cursor-pointer flex items-center justify-start gap-2 ${
                       formData.selectedService === GUIDANCE_PATHWAY
                         ? 'bg-accent text-white border-accent shadow-sm'
                         : 'bg-accent-soft border-outline-variant text-accent hover:border-accent'
                     }`}
                   >
                     <span className="material-symbols-outlined text-[18px]">help_outline</span>
-                    <span>Not Sure — Help Me Choose (15-Min Guidance)</span>
+                    <span>Not Sure, Help Me Choose (15-Min Guidance)</span>
                   </button>
 
                   <div className="space-y-1.5">
@@ -565,8 +571,9 @@ Thank you.`,
                     </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-on-surface-variant">Contact</span>
-                      <strong className="text-right text-on-background">
-                        {formData.email} • {formData.phone}
+                      <strong className="text-right text-on-background break-all">
+                        <span className="block">{formData.email}</span>
+                        <span className="block">{formData.phone}</span>
                       </strong>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -576,9 +583,7 @@ Thank you.`,
                     <div className="flex justify-between gap-2">
                       <span className="text-on-surface-variant">Mode</span>
                       <strong className="text-right text-on-background">
-                        {formData.sessionMode === 'inperson'
-                          ? 'In-Person Clinic'
-                          : 'Telehealth (Online)'}
+                        Online Telehealth
                       </strong>
                     </div>
                     <div className="flex justify-between gap-2">

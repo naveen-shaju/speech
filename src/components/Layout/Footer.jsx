@@ -3,7 +3,7 @@ import { useState } from 'react';
 const LEGAL_COPY = {
   privacy: {
     title: 'Privacy Policy',
-    body: 'Communica Speech & Development Care Center respects your family’s privacy. Information submitted through our appointment booking form is used solely to coordinate clinical consultations and intake preparation, and is never shared with third parties.',
+    body: 'Communica Speech & Development Care respects your family’s privacy. Information submitted through our appointment booking form is used solely to coordinate clinical consultations and intake preparation, and is never shared with third parties.',
   },
   terms: {
     title: 'Terms of Service',
@@ -25,7 +25,7 @@ export default function Footer({ onNavigateSection }) {
     <>
       <footer
         id="contact"
-        className="bg-surface-container border-t border-outline-variant w-full px-5 md:px-margin-desktop py-7 md:py-12"
+        className="bg-surface-container border-t border-outline-variant w-full px-5 md:px-margin-desktop pt-7 pb-24 md:py-12"
       >
         <div className="max-w-container-max mx-auto grid grid-cols-2 md:grid-cols-12 gap-x-4 gap-y-5 md:gap-8 pb-5 md:pb-8 border-b border-outline-variant">
           {/* Brand */}
@@ -33,7 +33,7 @@ export default function Footer({ onNavigateSection }) {
             <div className="flex items-center gap-2.5">
               <img
                 src="/logo.jpeg"
-                alt="Communica Speech & Development Care Center Logo"
+                alt="Communica Speech & Development Care Logo"
                 className="h-9 md:h-11 w-auto rounded-md object-contain bg-white p-0.5 border border-outline-variant"
               />
               <div>
@@ -41,7 +41,7 @@ export default function Footer({ onNavigateSection }) {
                   Communica
                 </div>
                 <div className="text-[11px] text-on-surface-variant leading-tight">
-                  Speech &amp; Development Care Center
+                  Speech &amp; Development Care
                 </div>
               </div>
             </div>
@@ -72,12 +72,61 @@ export default function Footer({ onNavigateSection }) {
               </a>
             </div>
             <a
-              href="mailto:communicasdc@outlook.com"
+              href="mailto:communicasdc@gmail.com"
               className="inline-flex items-center gap-2 py-1 text-xs text-on-background hover:text-primary hover:underline whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-accent text-[16px]">mail</span>
-              <span>communicasdc@outlook.com</span>
+              <span>communicasdc@gmail.com</span>
             </a>
+
+            {/* Social Profiles */}
+            <div className="flex items-center gap-2 pt-1">
+              <a
+                href="https://www.linkedin.com/in/divya-nikhil-a5091220b?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Divyashree on LinkedIn"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-background hover:text-primary hover:border-primary/40 transition-colors"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  className="text-[#0A66C2] shrink-0"
+                >
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
+                <span>LinkedIn</span>
+              </a>
+
+              <a
+                href="https://www.instagram.com/divyanikhilspeaks?cnvx=MXN6aG51eTVpajVueg%3D%3D&utm_source=qr"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Divyashree on Instagram"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-background hover:text-primary hover:border-primary/40 transition-colors"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="text-[#E4405F] shrink-0"
+                >
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+                <span>Instagram</span>
+              </a>
+            </div>
           </div>
 
           {/* Practice */}
@@ -148,7 +197,7 @@ export default function Footer({ onNavigateSection }) {
         </div>
 
         <div className="max-w-container-max mx-auto pt-4 md:pt-6 flex flex-wrap justify-between items-center gap-2 text-[11px] md:text-xs text-on-surface-variant">
-          <span>© 2026 Speech &amp; Development Care Center.</span>
+          <span>© 2026 Speech &amp; Development Care.</span>
           <div className="flex gap-4">
             <button
               type="button"
