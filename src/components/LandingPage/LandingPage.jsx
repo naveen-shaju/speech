@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Navbar from '../Layout/Navbar';
 import Footer from '../Layout/Footer';
-import { PATHWAYS, GUIDANCE_PATHWAY, FAQS } from '../../data/services';
+import { PATHWAYS, GUIDANCE_PATHWAY, FAQS, TESTIMONIALS } from '../../data/services';
 
 const CREDENTIALS = [
   { label: 'MSc Speech-Language Pathology', dotClass: 'bg-primary' },
@@ -27,8 +27,8 @@ const JOURNEY_STEPS = [
   },
   {
     num: '3',
-    title: 'Guided Weekly Sessions',
-    desc: 'Hands-on therapy plus caregiver coaching for daily progress at home.',
+    title: 'Guided Sessions & Progress Check-Ins',
+    desc: 'Live online therapy, caregiver coaching, and regular milestone reviews.',
     badgeClass: 'bg-warm',
   },
 ];
@@ -36,6 +36,8 @@ const JOURNEY_STEPS = [
 export default function LandingPage({ onBookAppointment, initialSection }) {
   const [activeTab, setActiveTab] = useState('about');
   const [selectedPathway, setSelectedPathway] = useState(null);
+  const [expertModalOpen, setExpertModalOpen] = useState(false);
+  const [audienceFilter, setAudienceFilter] = useState('all');
   const isManualScroll = useRef(false);
   const scrollTimeout = useRef(null);
 
@@ -163,19 +165,23 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
           </div>
         </section>
 
-        {/* Therapist Portfolio Section */}
+        {/* Our Expert (Compact Summary -> Expand for Full Bio & Credentials) */}
         <section
           id="about"
           className="px-5 md:px-margin-desktop py-6 md:py-12 bg-surface-container-lowest border-t border-b border-outline-variant"
         >
           <div className="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10 items-center">
-            {/* Compact Portrait */}
+            {/* Clickable Compact Portrait */}
             <div className="md:col-span-5">
-              <div className="relative rounded-2xl overflow-hidden shadow-md bg-white w-full aspect-square md:max-w-sm mx-auto border border-outline-variant">
+              <button
+                type="button"
+                onClick={() => setExpertModalOpen(true)}
+                className="group relative rounded-2xl overflow-hidden shadow-md bg-white w-full aspect-square md:max-w-sm mx-auto border border-outline-variant block text-left cursor-pointer"
+              >
                 <img
                   src="/therapist.jpg"
                   alt="Divyashree — Speech-Language Pathologist"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                 />
                 <div className="absolute bottom-0 left-0 right-0 p-3.5 sm:p-4 bg-gradient-to-t from-black/80 via-black/30 to-transparent">
                   <p className="text-white font-bold text-base sm:text-lg leading-tight">Divyashree</p>
@@ -183,18 +189,22 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
                     Founder &amp; Speech-Language Pathologist
                   </p>
                 </div>
-              </div>
+              </button>
             </div>
 
-            {/* Bio & Balanced Credentials */}
-            <div className="md:col-span-7 space-y-5 flex flex-col justify-center">
+            {/* Mobile Compact Summary + Desktop Full Details */}
+            <div className="md:col-span-7 space-y-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-accent">
-                  Therapist Portfolio
+                  Our Expert
                 </span>
                 <h2 className="font-headline-md text-2xl md:text-3xl font-bold mt-1 text-primary">
-                  A Legacy of Care
+                  <span className="md:hidden">Divyashree, MSc SLP</span>
+                  <span className="hidden md:inline">A Legacy of Care</span>
                 </h2>
+                <p className="md:hidden text-xs sm:text-sm font-semibold text-on-surface-variant mt-1">
+                  RCI Registered • OPT Level 1 &amp; GLP Practitioner • 5 Years Experience (India)
+                </p>
               </div>
 
               <blockquote className="border-l-4 border-primary pl-4 py-1 italic text-sm md:text-base leading-relaxed text-on-background">
@@ -202,26 +212,42 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
                 walks alone in that journey.&rdquo;
               </blockquote>
 
-              <p className="text-sm leading-relaxed text-on-surface-variant">
-                With 5 years of dedicated clinical experience, I am Divyashree, a passionate
-                Speech-Language Pathologist committed to making a real difference in every child’s
-                communication journey. Too many families navigate this path without proper advice or
-                therapy, and that is exactly the gap I built <strong className="text-on-background">Communica</strong>{' '}
-                to fill. Here, parents and caregivers are trained, counselled, and empowered to
-                actively support their child’s growth at home every single day.
-              </p>
+              {/* Mobile: Expand Trigger */}
+              <div className="pt-1 md:hidden">
+                <button
+                  type="button"
+                  onClick={() => setExpertModalOpen(true)}
+                  className="min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-primary text-primary bg-background hover:bg-surface-container-low transition-colors inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <span>View Full Profile &amp; Credentials</span>
+                  <span>→</span>
+                </button>
+              </div>
 
-              <div className="pt-3 border-t border-outline-variant space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-primary">
-                  Credentials &amp; Experience
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  {CREDENTIALS.map((cred) => (
-                    <div key={cred.label} className="flex items-center gap-2.5">
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${cred.dotClass}`} />
-                      <span className="font-semibold text-on-background">{cred.label}</span>
-                    </div>
-                  ))}
+              {/* Desktop: Full Bio & Credentials */}
+              <div className="hidden md:block space-y-4">
+                <p className="text-sm leading-relaxed text-on-surface-variant">
+                  With 5 years of dedicated clinical experience, I am Divyashree, a passionate
+                  Speech-Language Pathologist committed to making a real difference in every child’s
+                  communication journey. Too many families navigate this path without proper advice or
+                  therapy, and that is exactly the gap I built{' '}
+                  <strong className="text-on-background">Communica</strong> to fill. Here, parents and
+                  caregivers are trained, counselled, and empowered to actively support their child’s
+                  growth at home every single day.
+                </p>
+
+                <div className="pt-3 border-t border-outline-variant space-y-3">
+                  <div className="text-xs font-bold uppercase tracking-wider text-primary">
+                    Credentials &amp; Experience
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    {CREDENTIALS.map((cred) => (
+                      <div key={cred.label} className="flex items-center gap-2.5">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${cred.dotClass}`} />
+                        <span className="font-semibold text-on-background">{cred.label}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -269,17 +295,43 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
           className="px-5 md:px-margin-desktop py-7 md:py-12 bg-surface-container-lowest border-t border-outline-variant"
         >
           <div className="max-w-container-max mx-auto">
-            <div className="mb-5 md:mb-7">
-              <span className="text-xs font-bold uppercase tracking-wider text-accent">
-                Tap Any Card for Details
-              </span>
-              <h2 className="font-headline-md text-xl md:text-2xl font-bold mt-1 text-primary">
-                Specialized Pathways
-              </h2>
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-5 md:mb-7">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-accent">
+                  Tap Any Card for Details
+                </span>
+                <h2 className="font-headline-md text-xl md:text-2xl font-bold mt-1 text-primary">
+                  Specialized Pathways
+                </h2>
+              </div>
+
+              {/* Audience Filter */}
+              <div className="inline-flex rounded-xl p-1 border border-outline-variant bg-background text-xs font-semibold">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'kids', label: 'Kids & Toddlers' },
+                  { id: 'adults', label: 'Adults' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setAudienceFilter(tab.id)}
+                    className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                      audienceFilter === tab.id
+                        ? 'bg-primary text-on-primary'
+                        : 'text-on-surface-variant hover:text-primary'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4">
-              {PATHWAYS.map((pathway) => (
+              {PATHWAYS.filter(
+                (p) => audienceFilter === 'all' || p.audience.includes(audienceFilter)
+              ).map((pathway) => (
                 <button
                   key={pathway.id}
                   type="button"
@@ -321,8 +373,35 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
           </div>
         </section>
 
+        {/* Parent Stories */}
+        <section id="stories" className="px-5 md:px-margin-desktop py-7 md:py-12 border-t border-outline-variant">
+          <div className="max-w-container-max mx-auto">
+            <div className="mb-5 md:mb-6">
+              <span className="text-xs font-bold uppercase tracking-wider text-accent">
+                Parent Stories
+              </span>
+              <h2 className="font-headline-md text-xl md:text-2xl font-bold mt-1 text-primary">
+                What Parents Say
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-5">
+              {TESTIMONIALS.map((item) => (
+                <div
+                  key={item.author}
+                  className="p-4 md:p-5 rounded-2xl border border-outline-variant bg-surface-container-lowest space-y-2.5"
+                >
+                  <p className="text-xs sm:text-sm italic leading-relaxed text-on-background">
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                  <div className="text-xs font-bold text-accent">{item.author}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* FAQ Accordion */}
-        <section id="faq" className="px-5 md:px-margin-desktop py-7 md:py-12 border-t border-outline-variant">
+        <section id="faq" className="px-5 md:px-margin-desktop py-7 md:py-12 bg-surface-container-lowest border-t border-outline-variant">
           <div className="max-w-container-max mx-auto">
             <h2 className="font-headline-md text-xl md:text-2xl font-bold mb-4 md:mb-6 text-primary">
               Common Questions
@@ -346,6 +425,91 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
       </main>
 
       <Footer />
+
+      {/* Expert Full Profile Expand Modal */}
+      {expertModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setExpertModalOpen(false)}
+        >
+          <div
+            className="bg-surface-container-lowest border border-outline-variant rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl grid grid-cols-1 sm:grid-cols-12 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sm:col-span-5 bg-white flex items-center justify-center border-b sm:border-b-0 sm:border-r border-outline-variant">
+              <img
+                src="/therapist.jpg"
+                alt="Divyashree Full Portrait"
+                className="w-full h-64 sm:h-full object-contain object-bottom"
+              />
+            </div>
+            <div className="sm:col-span-7 p-6 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-accent">
+                    Our Expert • Full Profile
+                  </span>
+                  <h3 className="font-title-lg text-xl font-bold text-primary mt-0.5">
+                    A Legacy of Care
+                  </h3>
+                  <p className="text-xs font-semibold text-on-surface-variant">
+                    Divyashree • Founder &amp; Speech-Language Pathologist
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setExpertModalOpen(false)}
+                  className="p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-primary cursor-pointer"
+                  aria-label="Close"
+                >
+                  <span className="material-symbols-outlined text-[18px] block">close</span>
+                </button>
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-on-surface-variant">
+                With 5 years of dedicated clinical experience, I am Divyashree, a passionate
+                Speech-Language Pathologist committed to making a real difference in every child’s
+                communication journey. Too many families navigate this path without proper advice or
+                therapy, and that is exactly the gap I built{' '}
+                <strong className="text-on-background">Communica</strong> to fill. Here, parents
+                and caregivers are trained, counselled, and empowered to actively support their
+                child’s growth at home every single day.
+              </p>
+              <div className="space-y-2 text-xs pt-2 border-t border-outline-variant">
+                <div className="font-bold uppercase tracking-wider text-primary">
+                  All Credentials &amp; Experience
+                </div>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {CREDENTIALS.map((cred) => (
+                    <div key={cred.label} className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${cred.dotClass}`} />
+                      <span className="font-semibold text-on-background">{cred.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExpertModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface-variant cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExpertModalOpen(false);
+                    onBookAppointment();
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary cursor-pointer"
+                >
+                  Book with Divyashree →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Service Detail Modal */}
       {selectedPathway && (

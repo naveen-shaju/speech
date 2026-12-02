@@ -4,6 +4,7 @@ export const PATHWAYS = [
     title: 'Child Speech',
     shortTag: 'Ages 2–12 • Clarity',
     badge: 'Ages 2–12 • Articulation & Clarity',
+    audience: ['kids'],
     icon: 'child_care',
     summary: 'Articulative development and early phonological clarity.',
     description:
@@ -14,6 +15,7 @@ export const PATHWAYS = [
     title: 'Autism Support',
     shortTag: 'GLP • Neuro-affirming',
     badge: 'Neuro-Affirming • GLP Certified',
+    audience: ['kids'],
     icon: 'extension',
     summary: 'Neuro-affirming communication and sensory-integrated support.',
     description:
@@ -24,6 +26,7 @@ export const PATHWAYS = [
     title: 'Early Intervention',
     shortTag: 'Toddlers 0–3 yrs',
     badge: 'Toddlers 0–3 Years',
+    audience: ['kids'],
     icon: 'spa',
     summary: 'Proactive identification and foundational support for toddlers 0–3.',
     description:
@@ -34,6 +37,7 @@ export const PATHWAYS = [
     title: 'Learning & Language',
     shortTag: 'School age • Literacy',
     badge: 'School Age • Literacy & Comprehension',
+    audience: ['kids'],
     icon: 'auto_stories',
     summary: 'Cognitive-linguistic strategies for academic success and literacy.',
     description:
@@ -42,8 +46,9 @@ export const PATHWAYS = [
   {
     id: 'Stammering & Voice',
     title: 'Stammering & Voice',
-    shortTag: 'All ages • Fluency',
-    badge: 'All Ages • Fluency & Vocal Health',
+    shortTag: 'Kids & Adults • Fluency',
+    badge: 'Kids & Adults • Fluency & Vocal Health',
+    audience: ['kids', 'adults'],
     icon: 'record_voice_over',
     summary: 'Fluency shaping and vocal health management for all age groups.',
     description:
@@ -54,10 +59,24 @@ export const PATHWAYS = [
     title: 'Parent Consultation',
     shortTag: 'Home coaching',
     badge: 'Caregiver Coaching • Online Telehealth',
+    audience: ['kids'],
     icon: 'psychology_alt',
     summary: 'Empowering caregivers with tools and home-based strategies.',
     description:
       'One-on-one parent training and counselling that equips caregivers with practical, everyday communication tools to use at home.',
+  },
+];
+
+export const TESTIMONIALS = [
+  {
+    quote:
+      'Divyashree gave us simple home activities that helped our 3-year-old start combining words within weeks.',
+    author: 'Priya R., Parent (Dubai)',
+  },
+  {
+    quote:
+      'Her GLP approach made our son feel understood instead of pressured. Every online session is warm and structured.',
+    author: 'Karthik M., Parent (Bengaluru)',
   },
 ];
 

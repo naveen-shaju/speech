@@ -14,6 +14,7 @@ export default function BookingStepper({ onExit, initialService }) {
   const [formData, setFormData] = useState({
     parentName: '',
     childName: '',
+    childAge: '',
     email: '',
     phone: '',
     selectedDate: new Date().toISOString(),
@@ -104,6 +105,7 @@ A new appointment has been booked. Below are the details:
 
 - Parent/Guardian Name: ${formData.parentName}
 - Child's Name: ${formData.childName}
+- Age / Group: ${formData.childAge || 'Not specified'}
 - Email: ${formData.email}
 - Phone: ${formData.phone}
 - Selected Pathway: ${formData.selectedService}
@@ -172,6 +174,7 @@ Thank you.`,
     setFormData({
       parentName: '',
       childName: '',
+      childAge: '',
       email: '',
       phone: '',
       selectedDate: new Date().toISOString(),
@@ -383,6 +386,19 @@ Thank you.`,
                         <p className="text-error text-xs font-semibold">{errors.phone}</p>
                       )}
                     </div>
+
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label className="text-xs font-semibold text-on-surface-variant">
+                        Child&apos;s Age / Group (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.childAge}
+                        onChange={(e) => handleInputChange('childAge', e.target.value)}
+                        placeholder="e.g. 3.5 years or Adult"
+                        className="w-full bg-background border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-background"
+                      />
+                    </div>
                   </div>
                 </section>
               )}
@@ -567,6 +583,7 @@ Thank you.`,
                       <span className="text-on-surface-variant">Parent / Child</span>
                       <strong className="text-right text-on-background">
                         {formData.parentName} • {formData.childName}
+                        {formData.childAge ? ` (${formData.childAge})` : ''}
                       </strong>
                     </div>
                     <div className="flex justify-between gap-2">
