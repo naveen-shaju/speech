@@ -55,17 +55,10 @@ export default function Footer({ onNavigateSection }) {
             <h4 className="font-bold text-[11px] md:text-xs uppercase tracking-wider text-primary">
               Contact
             </h4>
-            <div className="grid grid-cols-2 md:grid-cols-1 gap-2 text-[11px] md:text-xs">
-              <a
-                href="tel:+919591443225"
-                className="flex items-center justify-center md:justify-start gap-1.5 py-2 md:py-1 px-2.5 md:px-0 rounded-lg md:rounded-none border md:border-0 border-outline-variant bg-surface-container-lowest md:bg-transparent font-medium text-on-background hover:text-primary transition-colors whitespace-nowrap"
-              >
-                <span className="text-accent font-bold">IN</span>
-                <span>+91 95914 43225</span>
-              </a>
+            <div className="grid grid-cols-1 gap-2 text-xs">
               <a
                 href="tel:+971545957404"
-                className="flex items-center justify-center md:justify-start gap-1.5 py-2 md:py-1 px-2.5 md:px-0 rounded-lg md:rounded-none border md:border-0 border-outline-variant bg-surface-container-lowest md:bg-transparent font-medium text-on-background hover:text-primary transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 py-2 md:py-1 px-3 md:px-0 rounded-lg md:rounded-none border md:border-0 border-outline-variant bg-surface-container-lowest md:bg-transparent font-medium text-on-background hover:text-primary transition-colors whitespace-nowrap w-fit"
               >
                 <span className="text-accent font-bold">UAE</span>
                 <span>+971 54 595 7404</span>

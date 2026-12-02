@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = '919591443225';
+const WHATSAPP_NUMBER = '971545957404';
 const DEFAULT_MESSAGE = encodeURIComponent(
   'Hello Communica, I would like to enquire about an appointment.'
 );
@@ -10,7 +10,7 @@ export default function WhatsAppButton() {
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp (+91 95914 43225)"
+      aria-label="Chat on WhatsApp (+971 54 595 7404)"
       title="Chat with us on WhatsApp"
       className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all"
     >
