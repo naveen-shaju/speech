@@ -236,7 +236,7 @@ export default function LandingPage({ onBookAppointment, initialSection }) {
                 Parent Journey
               </span>
               <h2 className="font-headline-md text-xl md:text-2xl font-bold mt-1 text-primary">
-                How Working Together Works
+                How We Work Together
               </h2>
             </div>
 
