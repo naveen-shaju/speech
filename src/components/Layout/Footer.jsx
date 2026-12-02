@@ -95,10 +95,10 @@ export default function Footer({ onNavigateSection }) {
               </a>
 
               <a
-                href="https://www.instagram.com/divyanikhilspeaks?cnvx=MXN6aG51eTVpajVueg%3D%3D&utm_source=qr"
+                href="https://www.instagram.com/communica.therapy?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw=="
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Divyashree on Instagram"
+                aria-label="Communica on Instagram"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-background hover:text-primary hover:border-primary/40 transition-colors"
               >
                 <svg
